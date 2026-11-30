@@ -7,7 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.
 import java.time.LocalDateTime;
 import java.util.List;
 
-import org.egovframe.rte.psl.dataaccess.util.EgovMap;
+import org.egovframe.rte.fdl.cmmn.exception.BaseRuntimeException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -16,57 +16,58 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import egovframework.example.sample.service.EgovSampleService;
 import egovframework.example.sample.service.SampleVO;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
  * [게시판][EgovSampleController.add] Controller 단위 테스트
- * 
- * @author 이백행
- * @since 2024-09-19
  *
+ * @author 이백행
+ * @since 2024.09.19
  */
 
 @SpringBootTest
 @AutoConfigureMockMvc
 
-@RequiredArgsConstructor
 @Slf4j
 class EgovSampleControllerTestAddTest {
 
 	@Autowired
 	private MockMvc mockMvc;
 
-	/**
-	 * 
-	 */
 	@Autowired
 	private EgovSampleService egovSampleService;
 
 	@Test
-	void test() throws Exception {
+	void test() throws BaseRuntimeException, Exception {
 		// given
+		final SampleVO insertVO = new SampleVO();
+		final String now = LocalDateTime.now().toString();
+		insertVO.setName("test 삭제대상 카테고리명 " + now);
+		insertVO.setDescription("test 삭제대상 설명 " + now);
+		insertVO.setUseYn("Y");
+		insertVO.setRegUser("eGov");
+		egovSampleService.insertSample(insertVO);
+
 		final SampleVO sampleVO = new SampleVO();
 
-		final String now = LocalDateTime.now().toString();
 //		final String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSSSSSSS"));
 
 		// 카테고리명
-		sampleVO.setName("test 이백행 카테고리명 " + now);
+		sampleVO.setName(insertVO.getName());
 
 		// 설명
-		sampleVO.setDescription("test 이백행 설명 " + now);
+		sampleVO.setDescription(insertVO.getDescription());
 
 		// 사용여부
-		sampleVO.setUseYn("Y");
+		sampleVO.setUseYn(insertVO.getUseYn());
 
 		// 등록자
-		sampleVO.setRegUser("eGov");
+		sampleVO.setRegUser(insertVO.getRegUser());
 
 		// when
 		mockMvc.perform(
 
-				post("/sample/add")
+				post("/addSample.do")
 
 						.param("name", sampleVO.getName())
 
@@ -82,14 +83,14 @@ class EgovSampleControllerTestAddTest {
 		sampleVO.setRecordCountPerPage(10);
 		sampleVO.setFirstIndex(0);
 		sampleVO.setSearchCondition("1");
-		sampleVO.setSearchKeyword(sampleVO.getName());
-		final List<?> resultList = egovSampleService.selectSampleList(sampleVO);
-		EgovMap result = (EgovMap) resultList.get(0);
+		sampleVO.setSearchKeyword(insertVO.getName());
+		final List<SampleVO> resultList = egovSampleService.selectSampleList(sampleVO);
+		SampleVO result = resultList.get(0);
 		final SampleVO resultSampleVO = new SampleVO();
-		resultSampleVO.setName((String) result.get("name"));
-		resultSampleVO.setDescription((String) result.get("description"));
-		resultSampleVO.setUseYn((String) result.get("useYn"));
-		resultSampleVO.setRegUser((String) result.get("regUser"));
+		resultSampleVO.setName(result.getName());
+		resultSampleVO.setDescription(result.getDescription());
+		resultSampleVO.setUseYn(result.getUseYn());
+		resultSampleVO.setRegUser(result.getRegUser());
 
 		if (log.isDebugEnabled()) {
 			log.debug("sampleVO={}", sampleVO);
@@ -106,7 +107,6 @@ class EgovSampleControllerTestAddTest {
 	}
 
 	private void asserts(final SampleVO sampleVO, final SampleVO resultSampleVO) {
-//		assertEquals(sampleVO.getId(), resultSampleVO.getId(), "글을 등록한다. getId");
 		assertEquals(sampleVO.getName(), resultSampleVO.getName(), "글을 등록한다. 카테고리명");
 		assertEquals(sampleVO.getDescription(), resultSampleVO.getDescription(), "글을 등록한다. 설명");
 		assertEquals(sampleVO.getUseYn(), resultSampleVO.getUseYn(), "글을 등록한다. 카테사용여부고리명");

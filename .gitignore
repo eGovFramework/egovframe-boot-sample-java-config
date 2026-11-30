@@ -1,39 +1,54 @@
-HELP.md
-.gradle
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
-
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
-bin/
-!**/src/main/**/bin/
-!**/src/test/**/bin/
-
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
-out/
-!**/src/main/**/out/
-!**/src/test/**/out/
-
-# Build #
+# 빌드 산출물
 target/
+build/
+out/
+bin/
+*.class
+*.jar
+*.war
+!.mvn/wrapper/maven-wrapper.jar
 
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-
-### VS Code ###
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
 .vscode/
+.settings/
+.classpath
+.project
+.factorypath
+.apt_generated/
+.springBeans
+.sts4-cache/
+nbproject/
+nbactions.xml
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# 로그·임시 파일
+*.log
+logs/
+*.tmp
+*.bak
+*.swp
+*~
+hs_err_pid*
+
+# 로컬 환경 설정·비밀값
+.env
+.env.*
+!.env.example
+*.jks
+*.p12
+*.pem
+*.key
+
+# 로컬 실행 데이터 (첨부파일, 내장 DB 파일)
+upload/
+*.lobs
+*.script
+*.lck

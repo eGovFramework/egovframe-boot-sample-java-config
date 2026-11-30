@@ -1,0 +1,16 @@
+<!--/* 공통 에러 화면 (SimpleMappingExceptionResolver 의 defaultErrorView). 예외 메시지 · 상태 정보는 노출하지 않는다. */-->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html;charset=UTF-8" />
+    <title th:text="Error"></title>
+</head>
+
+<body>
+
+<span th:text="#{fail.common.msg}">에러가 발생했습니다!</span>
+
+</body>
+
+</html>

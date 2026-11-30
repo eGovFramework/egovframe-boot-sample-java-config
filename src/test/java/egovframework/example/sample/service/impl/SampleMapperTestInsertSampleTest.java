@@ -4,46 +4,42 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.LocalDateTime;
 
+import org.egovframe.rte.fdl.cmmn.exception.BaseRuntimeException;
+import org.egovframe.rte.fdl.cmmn.exception.FdlException;
 import org.egovframe.rte.fdl.idgnr.EgovIdGnrService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import egovframework.example.sample.service.SampleVO;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
  * [게시판][SampleMapper.insertSample] DAO 단위 테스트
- * 
- * @author 이백행
- * @since 2024-09-19
  *
+ * @author 이백행
+ * @since 2024.09.19
  */
 
 @SpringBootTest
-
-@RequiredArgsConstructor
 @Slf4j
 class SampleMapperTestInsertSampleTest {
 
-	/**
-	 * 
-	 */
 	@Autowired
 	private SampleMapper sampleMapper;
 
-	/**
-	 * 
-	 */
 	@Autowired
 	private EgovIdGnrService egovIdGnrService;
 
 	@Test
-	void test() throws Exception {
+	void test() {
 		// given
 		final SampleVO sampleVO = new SampleVO();
-		sampleVO.setId(egovIdGnrService.getNextStringId());
+		try {
+			sampleVO.setId(egovIdGnrService.getNextStringId());
+		} catch (FdlException e) {
+			throw new BaseRuntimeException(e);
+		}
 
 		final String now = LocalDateTime.now().toString();
 //		final String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSSSSSSS"));
