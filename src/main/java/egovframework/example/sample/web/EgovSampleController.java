@@ -15,6 +15,7 @@
  */
 package egovframework.example.sample.web;
 
+import java.beans.PropertyEditorSupport;
 import java.util.List;
 
 import org.egovframe.rte.fdl.property.EgovPropertyService;
@@ -22,7 +23,9 @@ import org.egovframe.rte.ptl.mvc.tags.ui.pagination.PaginationInfo;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.support.SessionStatus;
@@ -59,6 +62,17 @@ public class EgovSampleController {
 	private final EgovSampleService sampleService;
 
 	private final EgovPropertyService propertiesService;
+
+	@InitBinder("sampleVO")
+	void bindDescription(WebDataBinder binder) {
+		// 폼에서 전송한 CRLF를 textarea의 글자 수 기준인 LF로 맞춥니다.
+		binder.registerCustomEditor(String.class, "description", new PropertyEditorSupport() {
+			@Override
+			public void setAsText(String text) {
+				setValue(text.replace("\r\n", "\n"));
+			}
+		});
+	}
 
 	/**
 	 * 목록 화면 진입점(유일한 GET URL).
