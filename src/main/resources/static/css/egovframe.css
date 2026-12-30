@@ -140,6 +140,7 @@
 }
 .search-wrap .searchOption{
     width: auto;
+    min-width: max-content;
     flex-grow: 1;
 }
 .search-wrap  .searchKeyword{
