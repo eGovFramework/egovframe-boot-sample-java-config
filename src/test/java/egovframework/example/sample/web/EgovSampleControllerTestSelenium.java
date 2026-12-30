@@ -1,97 +1,50 @@
 package egovframework.example.sample.web;
 
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
 
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.openqa.selenium.Alert;
 import org.openqa.selenium.By;
-import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.support.ui.Sleeper;
+import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.Select;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
-import lombok.extern.slf4j.Slf4j;
-
-@Slf4j
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class EgovSampleControllerTestSelenium {
-
-	private static final Duration WAIT_DURATION = Duration.ofSeconds(1);
 
 	@LocalServerPort
 	private int port;
 
-	WebDriver driver;
+	@Test
+	void test() {
+		WebDriver driver = new ChromeDriver(new ChromeOptions().addArguments("--headless", "--window-size=1440,1000"));
+		try {
+			WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+			String listUrl = "http://localhost:" + port + "/";
+			driver.get(listUrl);
+			driver.findElement(By.cssSelector("button[onclick*='sampleCreate']")).click();
 
-	@BeforeEach
-	public void setup() {
-		driver = new ChromeDriver();
-	}
+			String now = LocalDateTime.now().toString();
+			String description = "test 이백행 설명 " + now;
+			wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("name"))).sendKeys("test 이백행 카테고리명 " + now);
+			new Select(driver.findElement(By.id("useYn"))).selectByValue("N");
+			driver.findElement(By.id("description")).sendKeys(description);
+			driver.findElement(By.id("regUser")).sendKeys("test 이백행");
+			driver.findElement(By.cssSelector("button[onclick*='sampleAdd']")).click();
+			wait.until(ExpectedConditions.alertIsPresent()).accept();
 
-	@AfterEach
-	void tearDown() {
-		if (driver != null) {
-			sleep();
+			By firstDescription = By.cssSelector("#content_pop .sample-list-table tbody > tr:first-child > td:nth-child(4)");
+			assertEquals(description, wait.until(ExpectedConditions.visibilityOfElementLocated(firstDescription)).getText().trim());
+			assertEquals(listUrl, driver.getCurrentUrl());
+		} finally {
 			driver.quit();
 		}
 	}
-
-	@Test
-	void test() {
-		if (log.isDebugEnabled()) {
-			log.debug("test");
-		}
-
-		driver.get("http://localhost:" + port + "/");
-
-		JavascriptExecutor javascriptExecutor = (JavascriptExecutor) driver;
-
-		sleep();
-		javascriptExecutor.executeScript("sampleCreate();");
-
-		sleep();
-		WebElement name = driver.findElement(By.id("name"));
-		String now = LocalDateTime.now().toString();
-		name.sendKeys("test 이백행 카테고리명 " + now);
-
-		sleep();
-		WebElement useYn = driver.findElement(By.id("useYn"));
-		useYn.sendKeys("N");
-
-		sleep();
-		WebElement description = driver.findElement(By.id("description"));
-		description.sendKeys("test 이백행 설명 " + now);
-
-		sleep();
-		WebElement regUser = driver.findElement(By.id("regUser"));
-		regUser.sendKeys("test 이백행");
-
-		sleep();
-		javascriptExecutor.executeScript("sampleAdd();");
-
-		// 확인 대화상자로 전환
-		Alert alert = driver.switchTo().alert();
-
-		// [확인] 클릭
-		alert.accept();
-
-	}
-
-	private void sleep() {
-		try {
-			Sleeper.SYSTEM_SLEEPER.sleep(WAIT_DURATION);
-		} catch (InterruptedException e) {
-			Thread.currentThread().interrupt();
-			fail("InterruptedException: Selenium Sleeper", e);
-		}
-	}
-
 }
