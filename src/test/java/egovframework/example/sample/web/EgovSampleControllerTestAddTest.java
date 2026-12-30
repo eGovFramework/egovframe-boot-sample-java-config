@@ -3,6 +3,8 @@ package egovframework.example.sample.web;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -13,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
 import egovframework.example.sample.service.EgovSampleService;
 import egovframework.example.sample.service.SampleVO;
@@ -36,6 +39,37 @@ class EgovSampleControllerTestAddTest {
 
 	@Autowired
 	private EgovSampleService egovSampleService;
+
+	@Test
+	@Transactional
+	void savesMultilineDescriptionAtLimit() throws Exception {
+		String name = "줄바꿈 포함 설명 길이 검증";
+		String description = "가".repeat(99) + "\n" + "나".repeat(100);
+		mockMvc.perform(post("/addSample.do").param("name", name)
+				.param("description", description.replace("\n", "\r\n"))
+				.param("useYn", "Y").param("regUser", "eGov"))
+				.andExpect(redirectedUrl("/"));
+
+		SampleVO query = new SampleVO();
+		query.setSearchCondition("1");
+		query.setSearchKeyword(name);
+		query.setFirstIndex(0);
+		SampleVO saved = egovSampleService.selectSampleList(query).get(0);
+		assertEquals(description, saved.getDescription());
+
+		String updated = "첫째\n둘째\n" + "끝".repeat(194);
+		mockMvc.perform(post("/updateSample.do").param("id", saved.getId()).param("name", name)
+				.param("description", updated.replace("\n", "\r\n"))
+				.param("useYn", "Y").param("regUser", "eGov"))
+				.andExpect(redirectedUrl("/"));
+		assertEquals(updated, egovSampleService.selectSample(saved).getDescription());
+
+		mockMvc.perform(post("/updateSample.do").param("id", saved.getId()).param("name", name)
+				.param("description", updated.replace("\n", "\r\n") + "초")
+				.param("useYn", "Y").param("regUser", "eGov"))
+				.andExpect(model().attributeHasFieldErrors("sampleVO", "description"));
+		assertEquals(updated, egovSampleService.selectSample(saved).getDescription());
+	}
 
 	@Test
 	void test() throws BaseRuntimeException, Exception {
